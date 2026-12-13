@@ -29,7 +29,8 @@ public final class SpawnJoin extends JavaPlugin {
         PluginCommand back = getCommand("back");
         if (back != null) { BackCommand executor=new BackCommand(this); back.setExecutor(executor); back.setTabCompleter(executor); }
         getLogger().info("Enabled v" + getDescription().getVersion() + " | lobby " + settings.lobbyWorld
-                + " | " + settings.level + " | " + settings.proxy + " / " + settings.monitorLocation);
+                + " | " + settings.level + " | proxy " + settings.proxy + " (monitor "
+                + (settings.proxyMonitorEnabled&&settings.proxy!=Settings.Proxy.NONE) + ") | auth checks " + settings.authPluginChecksEnabled);
     }
 
     @Override public void onDisable() {
@@ -45,6 +46,7 @@ public final class SpawnJoin extends JavaPlugin {
         else store.close();
         store.load();
         teleporter = new Teleporter(this);
+        if (loginMonitor != null) loginMonitor.shutdown();
         loginMonitor = new LoginMonitor(this);
         loginMonitor.init();
     }

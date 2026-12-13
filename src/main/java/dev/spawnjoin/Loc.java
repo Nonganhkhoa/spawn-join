@@ -12,9 +12,10 @@ public final class Loc {
     public static Point of(Location l) { return new Point(l.getWorld().getName(),l.getX(),l.getY(),l.getZ(),l.getYaw(),l.getPitch(),System.currentTimeMillis()); }
     public static Location safe(Location in) {
         if(in==null||in.getWorld()==null)return null;
-        World w=in.getWorld(); int x=in.getBlockX(),z=in.getBlockZ();
-        int y=Math.max(in.getBlockY(),w.getHighestBlockYAt(x,z)+1);
-        for(int n=0;n<8;n++,y++) if(clear(w,x,y,z)) { Location out=in.clone(); out.setY(y); return out; }
+        World w=in.getWorld(); int x=in.getBlockX(),z=in.getBlockZ(),baseY=in.getBlockY();
+        // Respect the configured Y when it is already clear; only nudge upward out of a solid block.
+        if(clear(w,x,baseY,z))return in.clone();
+        for(int n=1;n<=8;n++) { int y=baseY+n; if(y+1<w.getMaxHeight()&&clear(w,x,y,z)) { Location out=in.clone(); out.setY(y); return out; } }
         return in;
     }
     private static boolean clear(World w,int x,int y,int z) { return w.getBlockAt(x,y,z).isPassable()&&w.getBlockAt(x,y+1,z).isPassable(); }

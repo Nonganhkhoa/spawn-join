@@ -1,5 +1,6 @@
 # SpawnJoin - Paper/Purpur 26.2
-config-version: 2
+config-version: 3
+language: vi # Ngôn ngữ tin nhắn trong game: vi hoặc en
 intervention:
   level: MEDIUM # LOW | MEDIUM | MAX
 lobby:
@@ -9,19 +10,34 @@ lobby:
   z: 0.5
   yaw: 0.0
   pitch: 0.0
-  safe-location: true
+  safe-location: true # Giữ nguyên tọa độ nếu chỗ đứng đã trống; chỉ nâng lên khi bị vật cản
   teleport-method: AUTO # AUTO | VANILLA | ASYNC | COMMAND
   command: "mvtp {player} {world}"
 network:
-  proxy: VELOCITY # NONE | VELOCITY | BUNGEECORD
+  proxy: NONE # NONE | VELOCITY | BUNGEECORD; chọn NONE nếu server chạy độc lập
+  proxy-monitor:
+    enabled: false # Bật nếu server thực sự nằm sau proxy; độc lập với kiểm tra plugin đăng nhập
+    preserve-lobby-quit-location: true # Khi proxy bật, không ghi đè điểm /back cũ nếu thoát tại lobby
   server-name: lobby
   join-teleport-on-this-server: true
   server-switch-grace-seconds: 30
 login-monitor:
-  enabled: true
-  location: PROXY # AUTO | BACKEND | PROXY | NONE; auth is on Velocity
+  enabled: true # Bật/tắt ghi nhật ký đăng nhập vào logins.log
+  location: AUTO # AUTO | BACKEND | PROXY | NONE; giữ để tương thích cấu hình cũ
   mode: AUTO
   log-to-file: true
+  auth-plugins:
+    enabled: true # Bật/tắt kiểm tra trạng thái đăng nhập từ plugin xác thực
+    nlogin: true
+    nlogin-premium: true
+    authme: true
+    librelogin: true
+    loginsecurity: true
+    openlogin: true
+    other:
+      plugin-names: [] # Tên plugin tùy chỉnh; plugin cần có API boolean như isAuthenticated(Player)
+      api-classes: [] # Tên đầy đủ class API tùy chỉnh nếu API không nằm trực tiếp trên plugin
+      check-methods: [isAuthenticated, isLoggedIn, isLogged, isPlayerAuthenticated]
 join:
   first-join: true
   every-join: true
@@ -81,4 +97,8 @@ messages:
   lobby-set: "&aLobby location saved."
   debug-on: "&aDebug enabled."
   debug-off: "&7Debug disabled."
+  info-version: "&bSpawnJoin &7v{version}"
+  info-lobby: "&7Lobby: &f{world} &7| intervention: &f{level}"
+  info-monitor: "&7Proxy: &f{proxy} &7| proxy monitor: &f{proxyMonitor} &7| login checks: &f{authChecks}"
+  info-back-points: "&7Stored /back points: &f{count}"
 debug: false

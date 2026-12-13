@@ -16,13 +16,13 @@ public final class ConfigMigrator {
         File f=new File(plugin.getDataFolder(),"config.yml");if(!f.exists())return;
         YamlConfiguration user=YamlConfiguration.loadConfiguration(f),defaults;
         try(InputStream in=plugin.getResource("config.yml")){if(in==null)return;defaults=YamlConfiguration.loadConfiguration(new InputStreamReader(in));}catch(Exception e){plugin.getLogger().warning("Could not load defaults: "+e.getMessage());return;}
-        int old=user.getInt("config-version",0);if(old>2){plugin.getLogger().warning("Config version is newer than this plugin; leaving it unchanged.");return;}
-        boolean changed=merge(defaults,user)||old!=2;
+        int old=user.getInt("config-version",0);if(old>3){plugin.getLogger().warning("Config version is newer than this plugin; leaving it unchanged.");return;}
+        boolean changed=merge(defaults,user)||old!=3;
         if(old<2&&"FILE".equalsIgnoreCase(user.getString("storage.type","FILE"))){user.set("storage.type","SQLITE");changed=true;}
         if(!changed)return;
         try{String stamp=LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss"));Files.copy(f.toPath(),new File(plugin.getDataFolder(),"config.v"+old+".bak-"+stamp+".yml").toPath(),StandardCopyOption.REPLACE_EXISTING);}
         catch(Exception e){plugin.getLogger().warning("Could not back up config: "+e.getMessage());}
-        user.set("config-version",2);try{user.save(f);}catch(IOException e){plugin.getLogger().warning("Could not save migrated config: "+e.getMessage());}
+        user.set("config-version",3);try{user.save(f);}catch(IOException e){plugin.getLogger().warning("Could not save migrated config: "+e.getMessage());}
     }
     private boolean merge(ConfigurationSection from,ConfigurationSection to){boolean changed=false;
         for(String key:from.getKeys(false)){ConfigurationSection nested=from.getConfigurationSection(key);

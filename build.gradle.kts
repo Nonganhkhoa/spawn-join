@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "dev.spawnjoin"
-version = providers.gradleProperty("pluginVersion").getOrElse("1.0.1")
+version = providers.gradleProperty("pluginVersion").getOrElse("1.0.2")
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
