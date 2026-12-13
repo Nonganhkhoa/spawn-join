@@ -1,0 +1,56 @@
+name: Automatic patch release
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spawnjoin-patch-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip release]'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle 9.4.1
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.4.1'
+          cache-provider: basic
+
+      - name: Calculate next 1.0.x patch version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          latest=$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(startswith("v1.0.")) | split(".")[2] | select(test("^[0-9]+$")) | tonumber] | if length == 0 then 0 else max end')
+          patch=$((latest + 1))
+          echo "version=1.0.${patch}" >> "$GITHUB_OUTPUT"
+
+      - name: Build plugin
+        run: gradle build -PpluginVersion=${{ steps.version.outputs.version }}
+
+      - name: Publish GitHub Release and JAR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          gh release create "v${VERSION}" "build/libs/spawn-join-${VERSION}.jar" \
+            --title "SpawnJoin ${VERSION}" \
+            --generate-notes

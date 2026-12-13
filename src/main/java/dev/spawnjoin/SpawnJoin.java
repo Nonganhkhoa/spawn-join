@@ -17,14 +17,11 @@ public final class SpawnJoin extends JavaPlugin {
     private Teleporter teleporter;
     private LoginMonitor loginMonitor;
     private Msg msg;
-    private int saveTask = -1;
 
     @Override public void onEnable() {
         saveDefaultConfig();
         new ConfigMigrator(this).run();
         reloadServices();
-        store.load();
-        store.startAutoSave();
         registerLifecycleEvents();
         getServer().getPluginManager().registerEvents(new BackWarmupListener(this), this);
         PluginCommand admin = getCommand("spawnjoin");
@@ -36,7 +33,7 @@ public final class SpawnJoin extends JavaPlugin {
     }
 
     @Override public void onDisable() {
-        if (store != null) store.save();
+        if (store != null) store.close();
     }
 
     public void reloadServices() {
@@ -45,6 +42,8 @@ public final class SpawnJoin extends JavaPlugin {
         settings.load(getConfig());
         msg = new Msg(getConfig());
         if (store == null) store = new BackStore(this);
+        else store.close();
+        store.load();
         teleporter = new Teleporter(this);
         loginMonitor = new LoginMonitor(this);
         loginMonitor.init();

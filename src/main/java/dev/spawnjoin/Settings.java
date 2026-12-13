@@ -12,11 +12,14 @@ public final class Settings {
     enum MonitorLocation { AUTO, BACKEND, PROXY, NONE }
     Level level; Method method; Priority priority; Proxy proxy; MonitorLocation monitorLocation;
     String lobbyWorld, command, joinBypass, respawnBypass, backPermission;
+    String storageType, sqliteFile, mysqlHost, mysqlDatabase, mysqlUsername, mysqlPassword;
     double x,y,z,tolerance; float yaw,pitch;
     boolean safe, teleportJoin, monitorEnabled, debug, firstJoin, everyJoin, respawnEnabled, keepSpawn,
             missingToLobby, endPortal, backEnabled, backDeath, backQuit, requireAuth, countdownChat,
             cancelMove, cancelDamage, saveQuitLocation;
     int grace, joinDelay, cooldown, warmup;
+    int mysqlPort;
+    boolean mysqlSsl;
 
     void load(FileConfiguration c) {
         level = parse(Level.class,c.getString("intervention.level"),Level.MEDIUM);
@@ -38,6 +41,12 @@ public final class Settings {
         requireAuth=c.getBoolean("back.require-auth",true); cooldown=Math.max(0,c.getInt("back.cooldown-seconds",0)); warmup=Math.max(0,c.getInt("back.warmup-seconds",3));
         countdownChat=c.getBoolean("back.countdown-chat",true); cancelMove=c.getBoolean("back.cancel-on-move",true);
         tolerance=Math.max(0,c.getDouble("back.move-tolerance",.5)); cancelDamage=c.getBoolean("back.cancel-on-damage",true);
+        storageType=c.getString("storage.type","SQLITE").toUpperCase(Locale.ROOT);
+        if(storageType.equals("FILE"))storageType="SQLITE";
+        sqliteFile=c.getString("storage.sqlite.file","database.db");
+        mysqlHost=c.getString("storage.mysql.host","localhost"); mysqlPort=c.getInt("storage.mysql.port",3306);
+        mysqlDatabase=c.getString("storage.mysql.database","spawnjoin"); mysqlUsername=c.getString("storage.mysql.username","spawnjoin");
+        mysqlPassword=c.getString("storage.mysql.password",""); mysqlSsl=c.getBoolean("storage.mysql.use-ssl",false);
     }
     EventPriority priority() { return level==Level.LOW?EventPriority.LOWEST:level==Level.MAX?EventPriority.HIGHEST:EventPriority.NORMAL; }
     boolean ignoreCancelled() { return level!=Level.MAX; }

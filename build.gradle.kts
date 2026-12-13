@@ -1,7 +1,7 @@
 plugins { java }
 
 group = "dev.spawnjoin"
-version = "1.0.0"
+version = providers.gradleProperty("pluginVersion").getOrElse("1.0.1")
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(25))
@@ -16,4 +16,10 @@ dependencies {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(21)
+}
+
+tasks.processResources {
+    filesMatching("plugin.yml") {
+        expand(mapOf("version" to project.version.toString()))
+    }
 }

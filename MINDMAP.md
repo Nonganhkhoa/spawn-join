@@ -6,7 +6,7 @@ Plugin: **SpawnJoin** · Nền tảng: **Paper 26.2 / Purpur 26.2** · Java **25
 
 | Điểm | Quyết định | Hệ quả lên thiết kế |
 |---|---|---|
-| Lobby vs world chơi | **Cùng 1 server** (lobby chỉ là 1 world) | `storage: FILE` (`data.yml`) là đủ, **không cần MYSQL**, `/back` không cần bàn giao xuyên server |
+| Lobby vs world chơi | **Cùng 1 server** (lobby chỉ là 1 world) | `storage: SQLITE` (`database.db`) mặc định; MySQL tùy chọn; `/back` không cần bàn giao xuyên server |
 | Auth chạy ở đâu | **Trên Velocity (limbo/proxy)** | `network.proxy: VELOCITY` + `login-monitor.location: PROXY` → backend coi mọi người vào là **đã đăng nhập**; tính năng 1.3 do proxy bảo đảm (đăng nhập sai thì không bao giờ tới backend, nên không có vị trí nào bị ghi đè) |
 | `join-teleport-on-this-server` | Giữ option, với bạn luôn `true` | Vẫn hữu ích nếu sau này bạn tách backend thứ 2 |
 | Giám sát login | `enabled: true`, `log-to-file: true` | Vẫn ghi `logins.log` (ai vào, lúc nào, IP, nguồn `LOGIN (proxy)`) |
@@ -42,7 +42,7 @@ SpawnJoin
 │   └── NetworkContext ............ 1.7 (NONE | VELOCITY | BUNGEECORD, server-name, chuyển server)
 ├── data
 │   ├── BackStore ................. quitPoint / deathPoint
-│   └── Storage ................... FILE (mặc định) · MYSQL (tuỳ chọn, xuyên server)
+│   └── Storage ................... SQLITE (`database.db`, mặc định) · MYSQL (tuỳ chọn)
 ├── command
 │   ├── BackCommand ............... /back (death|quit, cooldown, đếm ngược 3s có chat, tab-complete)
 │   └── AdminCommand .............. /spawnjoin reload|setlobby|lobby|info|debug
@@ -163,7 +163,7 @@ N_file < N_plugin
 N_file > N_plugin → cảnh báo, chạy an toàn (không ghi đè)
 ```
 
-`data.yml` có `data-version` và cũng migrate độc lập.
+`database.db` lưu điểm chết/thoát ngay bằng SQLite. Khi nâng từ config cũ, `data.yml` được import tự động nếu database mới chưa có dữ liệu.
 
 ---
 
@@ -218,7 +218,7 @@ Velocity ──────►│
         └─ đăng nhập / đăng ký ở ĐÂY, sai thì không vào backend
 ```
 
-Đã chốt: **lobby và world chơi cùng một backend** → chỉ cần `storage: FILE`.
+Đã chốt: **lobby và world chơi cùng một backend** → SQLite local (`database.db`) là đủ; MySQL vẫn được hỗ trợ nếu cần dùng chung database giữa backend.
 Vẫn giữ 2 cơ chế phòng thân của proxy:
 
 1. **`PlayerQuitEvent` bắn cả khi player chuyển server** (nếu sau này bạn tách backend). API 26.2 **không** phân biệt được → dùng cửa sổ thời gian:
@@ -232,8 +232,8 @@ Vẫn giữ 2 cơ chế phòng thân của proxy:
    Với cấu hình hiện tại (1 backend) cửa sổ này gần như không kích hoạt — chỉ tốn 1 phép so sánh.
 2. **`network.server-name`** dùng để đối chiếu với tên server trong `velocity.toml`, chỉ để log cho đúng, không ảnh hưởng logic.
    ```
-   storage.type: FILE   → đúng với bạn (1 backend)
-   storage.type: MYSQL  → KHÔNG cần; chỉ ghi chú cho tương lai nếu tách nhiều backend
+    storage.type: SQLITE → mặc định, lưu tại plugins/SpawnJoin/database.db
+    storage.type: MYSQL  → tùy chọn, cấu hình host/port/database/credentials
    ```
 
 ### Giám sát login/register (bật/tắt được)
@@ -345,8 +345,7 @@ back:
       unsafe: "&cVị trí đó không còn an toàn."
 
 storage:
-  type: FILE               # ★ FILE là đủ (lobby + world cùng 1 server)
-                           # MYSQL: không cần cho cấu hình của bạn, để dành bản sau
+  type: SQLITE             # ★ database.db; MYSQL nếu muốn dùng database server
 
 messages:
   prefix: "&8[&bSpawnJoin&8]&r "
@@ -380,7 +379,7 @@ debug: false
 3. Bật Purpur 26.2 thật (offline-mode, eula, poi/cấu hình mặc định)
    kỳ vọng log: [SpawnJoin] Enabled ... config v1 | MEDIUM | lobby world@0.5/65/0.5
                 | proxy VELOCITY | login-monitor PROXY
-   kiểm tra: config.yml + data.yml + logins.log được sinh, /spawnjoin info|reload,
+    kiểm tra: config.yml + database.db + logins.log được sinh, /spawnjoin info|reload,
              /back từ console, không stacktrace, không cảnh báo api-version
 4. Giao jar + log thật để bạn cắm vào mạng Velocity của bạn
 ```
@@ -391,7 +390,7 @@ debug: false
 
 | Câu hỏi | Bạn chọn | Code sẽ làm |
 |---|---|---|
-| Lobby + world chơi | Cùng 1 server | `storage: FILE`; lobby là 1 world, tp bằng `mvtp`/API; không MYSQL |
+| Lobby + world chơi | Cùng 1 server | SQLite `database.db` mặc định; MySQL tùy chọn; lobby là 1 world, tp bằng API/command |
 | Auth chạy ở đâu | Velocity (limbo) | `network.proxy: VELOCITY`; `login-monitor.location: PROXY`; `/back` không bị chặn; 1.3 do proxy lo; vẫn ghi `logins.log` |
 | `join-teleport-on-this-server` | Giữ option | Luôn `true` với bạn, đổi được nếu sau này tách backend |
 

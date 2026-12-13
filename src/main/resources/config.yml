@@ -1,5 +1,5 @@
 # SpawnJoin - Paper/Purpur 26.2
-config-version: 1
+config-version: 2
 intervention:
   level: MEDIUM # LOW | MEDIUM | MAX
 lobby:
@@ -59,7 +59,16 @@ back:
     damaged: "&cDamage received; /back cancelled."
     warmup: "&eReturning in &f{seconds}&e..."
 storage:
-  type: FILE
+  type: SQLITE # SQLITE | MYSQL
+  sqlite:
+    file: database.db
+  mysql:
+    host: localhost
+    port: 3306
+    database: spawnjoin
+    username: spawnjoin
+    password: "change-me"
+    use-ssl: false
 messages:
   prefix: "&8[&bSpawnJoin&8]&r "
   no-permission: "&cYou do not have permission."

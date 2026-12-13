@@ -1,8 +1,11 @@
 name: SpawnJoin
-version: '1.0.0'
+version: '${version}'
 main: dev.spawnjoin.SpawnJoin
 api-version: '26.2'
 description: Lobby-on-join, safe respawn and warmup /back for Paper/Purpur.
+libraries:
+  - org.xerial:sqlite-jdbc:3.50.3.0
+  - com.mysql:mysql-connector-j:9.3.0
 commands:
   spawnjoin:
     description: SpawnJoin administration
