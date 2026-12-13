@@ -1,0 +1,15 @@
+# Gradle and compiler output
+.gradle/
+/build/
+
+# Server-generated data and logs
+plugins/SpawnJoin/data.yml
+plugins/SpawnJoin/logins.log
+plugins/SpawnJoin/config.v*.bak-*.yml
+
+# Local machine/editor files
+.idea/
+.vscode/
+*.iml
+Thumbs.db
+Desktop.ini

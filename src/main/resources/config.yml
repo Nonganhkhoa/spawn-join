@@ -1,0 +1,75 @@
+# SpawnJoin - Paper/Purpur 26.2
+config-version: 1
+intervention:
+  level: MEDIUM # LOW | MEDIUM | MAX
+lobby:
+  world: lobby
+  x: 0.5
+  y: 65.0
+  z: 0.5
+  yaw: 0.0
+  pitch: 0.0
+  safe-location: true
+  teleport-method: AUTO # AUTO | VANILLA | ASYNC | COMMAND
+  command: "mvtp {player} {world}"
+network:
+  proxy: VELOCITY # NONE | VELOCITY | BUNGEECORD
+  server-name: lobby
+  join-teleport-on-this-server: true
+  server-switch-grace-seconds: 30
+login-monitor:
+  enabled: true
+  location: PROXY # AUTO | BACKEND | PROXY | NONE; auth is on Velocity
+  mode: AUTO
+  log-to-file: true
+join:
+  first-join: true
+  every-join: true
+  delay-ticks: 1
+  bypass-permission: spawnjoin.bypass.join
+  first-join-message: "&bWelcome &f{player}&b!"
+  first-join-commands: []
+respawn:
+  enabled: true
+  keep-personal-spawn: true
+  missing-block-to-lobby: true
+  apply-on-end-portal: false
+  bypass-permission: spawnjoin.bypass.respawn
+  message: "&7You respawned at the lobby. Use &f/back&7 to return to where you died."
+back:
+  enabled: true
+  permission: spawnjoin.back
+  death: true
+  quit: true
+  priority: DEATH_FIRST # DEATH_FIRST | QUIT_FIRST
+  save-quit-location: true
+  require-auth: true
+  cooldown-seconds: 0
+  warmup-seconds: 3
+  countdown-chat: true
+  cancel-on-move: true
+  move-tolerance: 0.5
+  cancel-on-damage: true
+  messages:
+    success: "&aReturned to your previous location."
+    none: "&cNo location to return to."
+    not-logged-in: "&cLog in before using /back."
+    cooldown: "&cWait {seconds}s before using /back again."
+    moved: "&cMovement detected; /back cancelled."
+    damaged: "&cDamage received; /back cancelled."
+    warmup: "&eReturning in &f{seconds}&e..."
+storage:
+  type: FILE
+messages:
+  prefix: "&8[&bSpawnJoin&8]&r "
+  no-permission: "&cYou do not have permission."
+  reloaded: "&aConfiguration reloaded."
+  back-disabled: "&c/back is disabled."
+  player-not-found: "&cPlayer not found: {player}"
+  player-only: "&cThis command is for players only."
+  usage: "&e/spawnjoin <reload|setlobby|lobby|info|debug>"
+  lobby-missing: "&cLobby world is not loaded."
+  lobby-set: "&aLobby location saved."
+  debug-on: "&aDebug enabled."
+  debug-off: "&7Debug disabled."
+debug: false

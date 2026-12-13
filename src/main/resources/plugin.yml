@@ -1,0 +1,24 @@
+name: SpawnJoin
+version: '1.0.0'
+main: dev.spawnjoin.SpawnJoin
+api-version: '26.2'
+description: Lobby-on-join, safe respawn and warmup /back for Paper/Purpur.
+commands:
+  spawnjoin:
+    description: SpawnJoin administration
+    usage: /spawnjoin <reload|setlobby|lobby|info|debug>
+    aliases: [sj]
+  back:
+    description: Return to your last death or quit location
+    usage: /back [player]
+permissions:
+  spawnjoin.admin:
+    default: op
+  spawnjoin.back:
+    default: true
+  spawnjoin.back.others:
+    default: op
+  spawnjoin.bypass.join:
+    default: false
+  spawnjoin.bypass.respawn:
+    default: false
