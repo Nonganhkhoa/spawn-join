@@ -374,7 +374,7 @@ debug: false
 ## Kế hoạch build & kiểm chứng
 
 ```
-1. Gradle (Kotlin DSL) toolchain JDK 25, release 21 → jar chạy Java 21+
+1. Gradle (Kotlin DSL) toolchain JDK 25, release 25 → jar chạy Java 25+
 2. Build ngay tại máy bằng javac + paper-api 26.2.build.135-stable (đã tải)
 3. Bật Purpur 26.2 thật (offline-mode, eula, poi/cấu hình mặc định)
    kỳ vọng log: [SpawnJoin] Enabled ... config v1 | MEDIUM | lobby world@0.5/65/0.5

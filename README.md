@@ -1,6 +1,6 @@
 # SpawnJoin
 
-Plugin cho **Paper / Purpur 26.2**. Server 26.2 cần Java 25; plugin được biên dịch thành bytecode Java 21 (`--release 21`). Sơ đồ thiết kế ở `MINDMAP.md`.
+Plugin cho **Paper / Purpur 26.2**. Server 26.2 và plugin cần Java 25; plugin được biên dịch thành bytecode Java 25 (`--release 25`). Sơ đồ thiết kế ở `MINDMAP.md`.
 
 ## Tính năng
 
