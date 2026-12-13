@@ -1,5 +1,5 @@
 # SpawnJoin - Paper/Purpur 26.2
-config-version: 3
+config-version: 4
 language: vi # Ngôn ngữ tin nhắn trong game: vi hoặc en
 intervention:
   level: MEDIUM # LOW | MEDIUM | MAX
@@ -43,6 +43,9 @@ join:
   every-join: true
   delay-ticks: 1
   bypass-permission: spawnjoin.bypass.join
+  quit-back-notice:
+    enabled: true # Báo khi vào lại nếu người chơi còn điểm thoát để /back
+    message: "&aYou have a saved /back point. After logging in, use &f/back&a to return."
   first-join-message: "&bWelcome &f{player}&b!"
   first-join-commands: []
 respawn:
@@ -51,6 +54,9 @@ respawn:
   missing-block-to-lobby: true
   apply-on-end-portal: false
   bypass-permission: spawnjoin.bypass.respawn
+  back-notice:
+    enabled: true # Báo sau khi hồi sinh nếu điểm chết đã lưu để /back
+    message: "&aYou died. Use &f/back&a to return to where you died."
   message: "&7You respawned at the lobby. Use &f/back&7 to return to where you died."
 back:
   enabled: true

@@ -10,6 +10,7 @@ Plugin cho **Paper / Purpur 26.2**. Server 26.2 và plugin cần Java 25; plugin
 - Chế độ can thiệp LOW/MEDIUM/MAX điều khiển priority sự kiện.
 - Có thể bật/tắt giám sát chuyển server qua proxy độc lập với kiểm tra trạng thái đăng nhập từ nLogin, nLogin Premium, AuthMe, LibreLogin, LoginSecurity, OpenLogin hoặc plugin tùy chỉnh có API tương thích.
 - Chọn ngôn ngữ tin nhắn trong game bằng `language: vi` hoặc `language: en`; chú thích cấu hình viết bằng tiếng Việt.
+- Khi vào lại với điểm thoát đã lưu, plugin nhắc người chơi dùng `/back`; sau khi chết cũng hiện hướng dẫn `/back`. Có thể tắt/sửa hai tin nhắn trong `join.quit-back-notice` và `respawn.back-notice`.
 - Lưu điểm ngay khi chết/thoát vào `plugins/SpawnJoin/database.db` (SQLite); tùy chọn MySQL; tự import dữ liệu cũ từ `data.yml`.
 
 ## Build
@@ -18,7 +19,7 @@ Plugin cho **Paper / Purpur 26.2**. Server 26.2 và plugin cần Java 25; plugin
 gradle build
 ```
 
-Yêu cầu Gradle 9+ và JDK 25 để lấy Paper API 26.2. Bản patch đầu tiên theo chuỗi tự động `1.0.x` là `build/libs/spawn-join-1.0.1.jar`.
+Yêu cầu Gradle 9+ và JDK 25 để lấy Paper API 26.2. Bản build mặc định hiện tại là `build/libs/spawn-join-1.0.3.jar`.
 
 ## GitHub Releases tự động
 

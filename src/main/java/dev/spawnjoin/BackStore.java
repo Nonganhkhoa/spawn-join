@@ -108,6 +108,7 @@ public final class BackStore {
     public synchronized void setDeath(Player p,Location l) { if(l!=null&&l.getWorld()!=null)put(p.getUniqueId(),"death",Loc.of(l),deaths); }
     public synchronized void setQuit(Player p,Location l) { if(l!=null&&l.getWorld()!=null)put(p.getUniqueId(),"quit",Loc.of(l),quits); }
     public synchronized void clearQuit(UUID id) { remove(id,"quit",quits); }
+    public synchronized boolean hasQuit(UUID id) { return quits.containsKey(id); }
 
     private void put(UUID id,String kind,Loc.Point point,Map<UUID,Loc.Point> map) {
         try { writePoint(id,kind,point); map.put(id,point); }

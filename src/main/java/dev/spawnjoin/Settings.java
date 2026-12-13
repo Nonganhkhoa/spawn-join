@@ -18,7 +18,8 @@ public final class Settings {
     String language;
     List<String> authOtherPluginNames, authOtherApiClasses, authCheckMethods;
     double x,y,z,tolerance; float yaw,pitch;
-    boolean safe, teleportJoin, monitorEnabled, debug, firstJoin, everyJoin, respawnEnabled, keepSpawn,
+    boolean safe, teleportJoin, monitorEnabled, debug, firstJoin, everyJoin, quitBackNoticeEnabled,
+            deathBackNoticeEnabled, respawnEnabled, keepSpawn,
             missingToLobby, endPortal, backEnabled, backDeath, backQuit, requireAuth, countdownChat,
             cancelMove, cancelDamage, saveQuitLocation, proxyMonitorEnabled, authPluginChecksEnabled,
             authNLogin, authNLoginPremium, authAuthMe, authLibreLogin, authLoginSecurity, authOpenLogin;
@@ -39,9 +40,12 @@ public final class Settings {
         yaw=(float)c.getDouble("lobby.yaw"); pitch=(float)c.getDouble("lobby.pitch"); safe=c.getBoolean("lobby.safe-location",true);
         command=c.getString("lobby.command","mvtp {player} {world}"); teleportJoin=c.getBoolean("network.join-teleport-on-this-server",true);
         grace=Math.max(0,c.getInt("network.server-switch-grace-seconds",30)); monitorEnabled=c.getBoolean("login-monitor.enabled",true);
-        firstJoin=c.getBoolean("join.first-join",true); everyJoin=c.getBoolean("join.every-join",true); joinDelay=Math.max(0,c.getInt("join.delay-ticks",1));
+        firstJoin=c.getBoolean("join.first-join",true); everyJoin=c.getBoolean("join.every-join",true);
+        quitBackNoticeEnabled=c.getBoolean("join.quit-back-notice.enabled",true);
+        joinDelay=Math.max(0,c.getInt("join.delay-ticks",1));
         joinBypass=c.getString("join.bypass-permission","spawnjoin.bypass.join"); respawnBypass=c.getString("respawn.bypass-permission","spawnjoin.bypass.respawn");
         respawnEnabled=c.getBoolean("respawn.enabled",true); keepSpawn=c.getBoolean("respawn.keep-personal-spawn",true);
+        deathBackNoticeEnabled=c.getBoolean("respawn.back-notice.enabled",true);
         missingToLobby=c.getBoolean("respawn.missing-block-to-lobby",true); endPortal=c.getBoolean("respawn.apply-on-end-portal",false);
         backEnabled=c.getBoolean("back.enabled",true); backDeath=c.getBoolean("back.death",true); backQuit=c.getBoolean("back.quit",true);
         saveQuitLocation=c.getBoolean("back.save-quit-location",true); backPermission=c.getString("back.permission","spawnjoin.back");

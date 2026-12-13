@@ -8,6 +8,7 @@ Nền tảng: Paper/Purpur 26.2 · Minecraft 26.2 · Java 25 · dữ liệu mặ
 PlayerJoinEvent
   ├─ LoginMonitor kiểm tra API plugin xác thực (nếu được bật)
   ├─ ghi audit LOGIN nếu đã xác thực / không có API tương thích
+  ├─ nhắc /back nếu có quit point đã lưu
   └─ sau join-delay-ticks, dịch chuyển về tọa độ lobby đã cấu hình
 
 PlayerQuitEvent
@@ -18,7 +19,7 @@ PlayerQuitEvent
   ├─ ghi ngay điểm quit vào database.db / MySQL
   └─ dọn tác vụ kiểm tra auth và /back warmup
 
-PlayerDeathEvent → lưu điểm chết nếu back.death bật
+PlayerDeathEvent → lưu điểm chết nếu back.death bật; nhắc /back sau respawn
 PlayerRespawnEvent → giữ điểm giường/anchor hợp lệ hoặc dùng tọa độ lobby
 /back → kiểm tra quyền, auth, cooldown; đếm ngược rồi dịch chuyển
 ```
@@ -42,6 +43,6 @@ PlayerRespawnEvent → giữ điểm giường/anchor hợp lệ hoặc dùng t�
 ## Lưu trữ và mã nguồn
 
 - `BackStore` dùng SQLite trong `plugins/SpawnJoin/database.db` hoặc MySQL theo `storage.type`.
-- Config phiên bản 2 trở xuống được sao lưu rồi nhập các mặc định mới; dữ liệu `data.yml` cũ được import khi database còn trống.
+- Config phiên bản 3 trở xuống được sao lưu rồi nhập các mặc định mới; dữ liệu `data.yml` cũ được import khi database còn trống.
 - `SpawnListener`: join/quit/death/respawn; `LoginMonitor` + `AuthProvider`: proxy/auth/audit; `Teleporter` + `Loc`: dịch chuyển và an toàn tọa độ; `BackCommand`: warmup `/back`.
 - GitHub Actions build JAR Java 25 và phát hành patch kế tiếp `v1.0.x` khi push lên `main`; thêm `[skip release]` vào commit để bỏ qua.

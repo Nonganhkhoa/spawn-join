@@ -11,12 +11,15 @@ import org.bukkit.event.player.PlayerRespawnEvent;
 public final class SpawnListener implements Listener {
     private final SpawnJoin plugin;
     private final java.util.Set<java.util.UUID> lobbyRespawns=new java.util.HashSet<>();
+    private final java.util.Set<java.util.UUID> deathNotices=new java.util.HashSet<>();
     SpawnListener(SpawnJoin p){plugin=p;}
     private EventPriority priority(){return plugin.settings().priority();}
 
     public void join(PlayerJoinEvent e) {
         Player p=e.getPlayer(); plugin.loginMonitor().onJoin(p);
         boolean first=!p.hasPlayedBefore(); Settings s=plugin.settings();
+        if(s.backEnabled&&s.backQuit&&s.saveQuitLocation&&s.quitBackNoticeEnabled&&plugin.store().hasQuit(p.getUniqueId()))
+            plugin.msg().send(p,"join.quit-back-notice.message");
         if(!s.teleportJoin||(first?!s.firstJoin:!s.everyJoin)||p.hasPermission(s.joinBypass))return;
         Bukkit.getScheduler().runTaskLater(plugin,()->{if(p.isOnline())plugin.teleporter().toLobby(p);},s.joinDelay);
         if(first) {
@@ -30,9 +33,17 @@ public final class SpawnListener implements Listener {
         boolean preserveForProxy=plugin.loginMonitor().isProxyTransfer(p)||plugin.loginMonitor().preserveLobbyQuitLocation(p);
         if(plugin.settings().backQuit&&plugin.settings().saveQuitLocation&&plugin.loginMonitor().isAuthenticated(p)&&!preserveForProxy)
             plugin.store().setQuit(p,p.getLocation());
-        plugin.loginMonitor().onQuit(p); plugin.store().save(); BackCommand.cancel(p.getUniqueId());
+        java.util.UUID id=p.getUniqueId();
+        plugin.loginMonitor().onQuit(p); plugin.store().save(); BackCommand.cancel(id);
+        lobbyRespawns.remove(id); deathNotices.remove(id);
     }
-    public void death(PlayerDeathEvent e){if(plugin.settings().backDeath)plugin.store().setDeath(e.getEntity(),e.getEntity().getLocation());}
+    public void death(PlayerDeathEvent e){
+        Settings s=plugin.settings();
+        if(s.backDeath){
+            plugin.store().setDeath(e.getEntity(),e.getEntity().getLocation());
+            if(s.backEnabled&&s.deathBackNoticeEnabled)deathNotices.add(e.getEntity().getUniqueId());
+        }
+    }
 
     public void respawn(PlayerRespawnEvent e) {
         Settings s=plugin.settings(); if(!s.respawnEnabled||e.getPlayer().hasPermission(s.respawnBypass))return;
@@ -45,6 +56,11 @@ public final class SpawnListener implements Listener {
         }
     }
     public void postRespawn(com.destroystokyo.paper.event.player.PlayerPostRespawnEvent e) {
-        if(lobbyRespawns.remove(e.getPlayer().getUniqueId()))e.getPlayer().sendMessage(plugin.msg().text("respawn.message"));
+        java.util.UUID id=e.getPlayer().getUniqueId();
+        boolean showDeathNotice=deathNotices.remove(id);
+        if(showDeathNotice)e.getPlayer().sendMessage(plugin.msg().text("respawn.back-notice.message"));
+        boolean wasLobbyRespawn=lobbyRespawns.remove(id);
+        if(wasLobbyRespawn&&!showDeathNotice&&!plugin.settings().backDeath)
+            e.getPlayer().sendMessage(plugin.msg().text("respawn.message"));
     }
 }
